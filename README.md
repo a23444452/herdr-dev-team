@@ -1,5 +1,7 @@
 # herdr-dev-team
 
+English | [繁體中文](README.zh-TW.md)
+
 A dev-team panel for [Herdr](https://herdr.dev): every coding agent you started with a role (lead, reviewer, worker, scout, or any role you name) in one list, with its space and status. Click to go to it; right-click to park it in the background.
 
 ![herdr-dev-team](preview.png)
