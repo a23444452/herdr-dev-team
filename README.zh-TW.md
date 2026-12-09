@@ -13,7 +13,7 @@
 
 要把 agent 收起來，請用 **Park**，不要按分頁的關閉鍵：在 Herdr 裡關掉分頁，會連同裡面的終端機一起結束。
 
-適合搭配 [herdr-agent-tokens](https://github.com/a23444452/herdr-agent-tokens) 使用：在 Herdr 裡用一個區塊顯示 Grok 和 Kimi 的 token 用量（今天、7 天、30 天）。
+適合搭配 [herdr-agent-tokens](https://github.com/a23444452/herdr-agent-tokens) 使用：在 Herdr 裡用一個區塊顯示 Grok、Kimi 和 Antigravity 的 token 用量（今天、7 天、30 天）。
 
 ## agent 怎麼取得角色
 
