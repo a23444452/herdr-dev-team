@@ -13,6 +13,8 @@
 
 要把 agent 收起來，請用 **Park**，不要按分頁的關閉鍵：在 Herdr 裡關掉分頁，會連同裡面的終端機一起結束。
 
+適合搭配 [herdr-agent-tokens](https://github.com/a23444452/herdr-agent-tokens) 使用：在 Herdr 裡用一個區塊顯示 Grok 和 Kimi 的 token 用量（今天、7 天、30 天）。
+
 ## agent 怎麼取得角色
 
 面板會列出帶有 `dev-role=<角色>` 標籤、仍在執行的終端機。用 `bin/herdr-dev` 啟動 agent，它就會自己貼上標籤：

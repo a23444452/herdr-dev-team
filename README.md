@@ -13,6 +13,8 @@ A dev-team panel for [Herdr](https://herdr.dev): every coding agent you started 
 
 To put an agent away, use **Park**, not the tab's close button: closing a tab in Herdr ends the terminal in it.
 
+Pairs well with [herdr-agent-tokens](https://github.com/a23444452/herdr-agent-tokens): Grok and Kimi token usage (today, 7 and 30 days) in a Herdr block.
+
 ## How agents get a role
 
 The panel lists live terminals labelled `dev-role=<role>`. Start agents with `bin/herdr-dev` and they label themselves:
