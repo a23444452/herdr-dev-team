@@ -25,6 +25,20 @@ herdr-dev designer some-other-cli --flag
 
 For a terminal that is already running: `hc label <terminal> dev-role=<role>` (addresses from `hc ls`). To take one off the list: `hc label <terminal> dev-role=`.
 
+### Shortcuts
+
+Give each agent you use a shell alias, so starting it with its role is one word. For zsh, add to `~/.zshrc` (bash: `~/.bashrc`):
+
+```sh
+# herdr-dev-team: start agents with a dev-role label
+alias claude-lead='herdr-dev lead claude'
+alias codex-reviewer='herdr-dev reviewer codex'
+alias kimi-worker='herdr-dev worker ~/.kimi-code/bin/kimi'
+alias grok-scout='herdr-dev scout grok'
+```
+
+Then, in a terminal tab of any space, type `claude-lead` (arguments pass through: `claude-lead --resume`). Name the aliases and roles after your own team; use the full path for a CLI that isn't on your `PATH`. Terminals that were already open need `source ~/.zshrc` first.
+
 ## Install
 
 From a clone of this repo:
