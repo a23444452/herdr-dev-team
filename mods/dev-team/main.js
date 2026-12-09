@@ -28,14 +28,39 @@ function devTerminals() {
     });
 }
 
-// The space a terminal belongs to: its herdr.space id's name, else the first part of its
+// A terminal's space id as spaces() spells it: herdr.space is local to the terminal's machine,
+// so a remote terminal ("laptop/t16") gets its machine's prefix ("laptop/sp…").
+function spaceId(term) {
+  const id = term.labels?.["herdr.space"];
+  if (typeof id !== "string" || id === "") return null;
+  const slash = term.address.indexOf("/");
+  return slash === -1 ? id : `${term.address.slice(0, slash)}/${id}`;
+}
+
+// The space a terminal belongs to: its space's name, else the first part of its
 // `where` label ("<space> / <tab>"), which background terminals have too.
 function spaceOf(term) {
-  const id = term.labels?.["herdr.space"];
+  const id = spaceId(term);
   const named = id ? spaces().find((s) => s.id === id)?.name : null;
   if (named) return named;
   const where = term.labels?.where;
   return typeof where === "string" ? where.split(" / ")[0] : "";
+}
+
+// Terminals split by space, in the sidebar's space order (unknown spaces last, by name). Without a
+// space id, the key is machine and name, so same-named spaces on two machines stay apart.
+function bySpace(list) {
+  const order = new Map(spaces().map((s, i) => [s.id, i]));
+  const groups = new Map();
+  for (const term of list) {
+    const name = spaceOf(term);
+    const id = spaceId(term);
+    const slash = term.address.indexOf("/");
+    const k = id ?? `name:${slash === -1 ? "" : term.address.slice(0, slash)}/${name}`;
+    if (!groups.has(k)) groups.set(k, { key: k, name, rank: order.get(id) ?? Infinity, terms: [] });
+    groups.get(k).terms.push(term);
+  }
+  return [...groups.values()].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
 }
 
 function hasPane(address) {
@@ -85,14 +110,15 @@ export default class DevTeam extends View {
 
   fit() {
     const folded = Boolean(shared(FOLDED));
-    const rows = 1 + (folded ? 0 : devTerminals().length);
+    const list = folded ? [] : devTerminals();
+    const rows = 1 + list.length + bySpace(list).length;
     const px = rows * ROW + 8;
     if (px === this.px) return;
     this.px = px;
     run("layout.resize", { id: props()?.block ?? "dev-team", px });
   }
 
-  compactRow(term, t) {
+  compactRow(term, t, showSpace = true) {
     const status = term.status ?? "unknown";
     const addr = term.address;
     return h_flex().id(`mini-${addr}`).h(ROW).flex_none().px(8).gap(8).items_center().rounded(7)
@@ -101,8 +127,17 @@ export default class DevTeam extends View {
       .on_mouse_down("right", () => openMenu(addr))
       .child(div().w(7).h(7).flex_none().rounded(4).bg(statusColor(t, status)))
       .child(div().flex_none().child(term.labels[LABEL]))
-      .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.muted).child(spaceOf(term)))
+      .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.muted).child(showSpace ? spaceOf(term) : ""))
       .child(div().flex_none().text_size(11).text_color(t.dim).child(STATUS[status] ?? status));
+  }
+
+  spaceRows(list, t) {
+    return bySpace(list).flatMap((sp) => [
+      h_flex().id(`space-${sp.key}`).h(ROW).flex_none().pl(26).pr(8).gap(6).items_center().text_size(11).text_color(t.muted)
+        .child(div().flex_1().min_w(0).truncate().child(sp.name || "(unknown space)"))
+        .child(div().flex_none().text_color(t.dim).child(String(sp.terms.length))),
+      ...sp.terms.map((term) => this.compactRow(term, t, false).pl(18)),
+    ]);
   }
 
   renderCompact(t) {
@@ -118,10 +153,10 @@ export default class DevTeam extends View {
       .child(v_flex().flex_1().min_h(0).px(8).overflow_y_scrollbar()
         .child(head)
         .when(!folded && list.length === 0, (el) => el.child(div().px(8).text_size(12).text_color(t.dim).child("No dev-role terminals")))
-        .when(!folded, (el) => el.children(list.map((term) => this.compactRow(term, t)))));
+        .when(!folded, (el) => el.children(this.spaceRows(list, t))));
   }
 
-  row(term, t) {
+  row(term, t, showSpace = true) {
     const status = term.status ?? "unknown";
     const addr = term.address;
     const actions = hasPane(addr)
@@ -134,7 +169,7 @@ export default class DevTeam extends View {
       .child(div().w(8).h(8).rounded(4).bg(statusColor(t, status)))
       .child(div().w(80).font_semibold().truncate().child(term.labels[LABEL]))
       .child(div().w(44).text_color(t.muted).child(addr))
-      .child(div().w(120).truncate().text_color(t.muted).child(spaceOf(term)))
+      .when(showSpace, (el) => el.child(div().w(120).truncate().text_color(t.muted).child(spaceOf(term))))
       .child(div().flex_1().truncate().text_color(t.dim).child(`${term.name ?? ""} · ${STATUS[status] ?? status}`))
       .child(h_flex().gap(6).children(actions));
   }
@@ -169,7 +204,12 @@ export default class DevTeam extends View {
         .child(div().font_semibold().child("Dev team"))
         .when(overlay != null, (el) => el.child(button("close", "Close", t, () => closeOverlay(overlay)))))
       .when(list.length === 0, (el) => el.child(div().px(10).text_color(t.dim).child("No dev-role terminals. Start an agent with herdr-dev <role> <program>.")))
-      .children(list.map((term) => this.row(term, t)))
+      .children(bySpace(list).flatMap((sp) => [
+        h_flex().id(`dspace-${sp.key}`).px(10).pt(4).gap(6).text_size(12).text_color(t.muted)
+          .child(div().child(sp.name || "(unknown space)"))
+          .child(div().text_color(t.dim).child(String(sp.terms.length))),
+        ...sp.terms.map((term) => this.row(term, t, false)),
+      ]))
       .child(div().pt(6).text_size(12).text_color(t.dim).child("Right-click a row for more · Esc closes"));
   }
 }
