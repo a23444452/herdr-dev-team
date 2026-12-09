@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Dev team",
+  "overlay": { "kind": "dialog", "width": 680 },
+  "palette": [{ "title": "Dev team", "command": "mod.open", "args": { "name": "dev-team" }, "words": "dev team agents roles lead reviewer worker scout" }]
+}
