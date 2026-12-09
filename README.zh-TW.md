@@ -39,6 +39,7 @@ alias claude-lead='herdr-dev lead claude'
 alias codex-reviewer='herdr-dev reviewer codex'
 alias kimi-worker='herdr-dev worker ~/.kimi-code/bin/kimi'
 alias grok-scout='herdr-dev scout grok'
+alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)
 ```
 
 之後在任何 space 的終端機分頁裡打 `claude-lead` 就好，後面可以接參數，例如 `claude-lead --resume`。別名和角色可以照你自己的團隊命名；不在 `PATH` 裡的 CLI 要寫完整路徑。已經開著的終端機要先執行一次 `source ~/.zshrc`。

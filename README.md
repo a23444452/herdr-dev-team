@@ -39,6 +39,7 @@ alias claude-lead='herdr-dev lead claude'
 alias codex-reviewer='herdr-dev reviewer codex'
 alias kimi-worker='herdr-dev worker ~/.kimi-code/bin/kimi'
 alias grok-scout='herdr-dev scout grok'
+alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)
 ```
 
 Then, in a terminal tab of any space, type `claude-lead` (arguments pass through: `claude-lead --resume`). Name the aliases and roles after your own team; use the full path for a CLI that isn't on your `PATH`. Terminals that were already open need `source ~/.zshrc` first.
