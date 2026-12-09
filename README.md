@@ -6,8 +6,8 @@ A dev-team panel for [Herdr](https://herdr.dev): every coding agent you started 
 
 ![herdr-dev-team](preview.png)
 
-- **Sidebar block** (`compact`): one row per agent (status dot, role, space, status). Click the "Dev team" header to fold it; folded, it shows how many need you or are working. The block grows and shrinks with its rows.
-- **Dialog**: "Dev team" in the command palette. One row per agent with its terminal address, space, name and status, and Go / Park / Open tab buttons.
+- **Sidebar block** (`compact`): agents grouped by space — a line per space (name and count), then one row per agent (status dot, role, status). Click the "Dev team" header to fold it; folded, it shows how many need you or are working. The block grows and shrinks with its rows.
+- **Dialog**: "Dev team" in the command palette. The same grouping by space; one row per agent with its terminal address, name and status, and Go / Park / Open tab buttons.
 - **Right-click** any row for Go (or Open tab) and Park.
 - A terminal with a pane is focused; one in the background gets a tab first.
 

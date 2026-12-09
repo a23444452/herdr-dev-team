@@ -8,9 +8,9 @@ A panel that lists the coding agents you gave a role, across all spaces, with th
 
 - **Sidebar block** (`props: {compact: true}`), on the `chrome` background, 13px text, 8px side padding:
   - A 26px header row: a ▾ / ▸ chevron (10px wide), "Dev team" in an 11.5px `dim` label; when folded, a summary at the end ("2 needs you", "1 working", or the count). Hover: `hover` background, `foreground` text.
-  - One 26px row per agent, 7px radius: a 7px status dot, the role, the space name (11px, `muted`, truncated, fills the row), the status word (11px, `dim`). Hover: `hover` background.
+  - Agents grouped by space: per space a 26px line, 26px left padding, 11px `muted` name (truncated) and the count in `dim`; under it one 26px row per agent, 18px extra left padding, 7px radius: a 7px status dot, the role, the status word (11px, `dim`) at the end. Hover: `hover` background.
   - With no agents: "No dev-role terminals" in 12px `dim`.
-- **Dialog** (`mod.json` overlay, 680px wide, `surface` background, 12px padding): "Dev team" title and a Close button; one row per agent: 8px status dot, role (80px, semibold), terminal address (44px, `muted`), space (120px, `muted`), "name · status" (`dim`), then Go and Park buttons, or Open tab when the terminal has no pane. A hint line at the bottom.
+- **Dialog** (`mod.json` overlay, 680px wide, `surface` background, 12px padding): "Dev team" title and a Close button; agents grouped by space: a 12px `muted` line per space (name, then the count in `dim`), then one row per agent: 8px status dot, role (80px, semibold), terminal address (44px, `muted`), "name · status" (`dim`), then Go and Park buttons, or Open tab when the terminal has no pane. A hint line at the bottom.
 - **Right-click popup** (220×120): "role · space · address" in 11.5px `dim`, then "Go" (or "Open tab") and "Park" when the terminal has a pane.
 
 Status dot colours are the theme's `working`, `blocked`, `done`, `idle`, else `unknown`. Status words: working, needs you, done, idle.
@@ -18,11 +18,12 @@ Status dot colours are the theme's `working`, `blocked`, `done`, `idle`, else `u
 ## How it behaves
 
 - Lists live terminals whose `dev-role` label is non-empty, from every space and machine. Order: `lead`, `reviewer`, `worker`, `scout`, then other roles alphabetically, then by address.
-- Space name: the `herdr.space` label's space name from `spaces()`, else the first part of the `where` label (`"<space> / <tab>"`), which background terminals also have.
+- Space: the `herdr.space` label is local to the terminal's machine, so for a remote terminal (address `machine/tN`) it gets the `machine/` prefix before it is looked up in `spaces()`. Its name, else the first part of the `where` label (`"<space> / <tab>"`), which background terminals also have.
+- Grouping: by space id, or by machine and name when there is none (so same-named spaces on two machines stay apart). Groups follow the order of `spaces()`; unknown ones go last, by name. Within a group, the role order above.
 - Click a row (sidebar) or Go (dialog): `pane.focus {terminal}` when a pane shows it, else `terminal.keep {terminal, place: "tab"}`.
 - Park: `terminal.park {terminal}`. Open tab: `terminal.keep {terminal, place: "tab"}`.
 - Clicking the header toggles the shared boolean `dev-team.folded` (kept across restarts).
-- The sidebar copy runs `layout.resize {id: props.block ?? "dev-team", px}` with px = 26 × (1 header + rows unless folded) + 8, on start, on fold, and every 3 seconds when the count changes.
+- The sidebar copy runs `layout.resize {id: props.block ?? "dev-team", px}` with px = 26 × (1 header + space lines + rows, or just the header when folded) + 8, on start, on fold, and every 3 seconds when the count changes.
 - No keys.
 
 ## Built from

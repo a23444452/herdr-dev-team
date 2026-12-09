@@ -6,8 +6,8 @@
 
 ![herdr-dev-team](preview.png)
 
-- **側欄區塊**（`compact`）：每個 agent 一行（狀態點、角色、space、狀態）。點「Dev team」標題可以收合；收合時會顯示有幾個在等你回應或正在工作。區塊高度會隨列數自動調整。
-- **浮動面板**：在命令面板搜尋「Dev team」打開。每個 agent 一行，顯示終端機位址、space、名稱和狀態，並有 Go／Park／Open tab 按鈕。
+- **側欄區塊**（`compact`）：依 space 分組，每個 space 一行小標題（名稱與人數），底下每個 agent 一行（狀態點、角色、狀態）。點「Dev team」標題可以收合；收合時會顯示有幾個在等你回應或正在工作。區塊高度會隨列數自動調整。
+- **浮動面板**：在命令面板搜尋「Dev team」打開。同樣依 space 分組，每個 agent 一行，顯示終端機位址、名稱和狀態，並有 Go／Park／Open tab 按鈕。
 - 任一列按**右鍵**，可以選 Go（或 Open tab）和 Park。
 - 已經有 pane 的終端機會直接切過去；在背景的會先開成分頁。
 
