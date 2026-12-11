@@ -1,5 +1,6 @@
 // Dev team: every live terminal labelled dev-role=<role>, with its space and status.
 // Click a row to go to it (a terminal without a pane gets a tab first); right-click for more.
+// Click a space's line to fold or unfold its agents.
 // props: {compact: true} for a sidebar block; {block: "<id>"} names that block (default "dev-team")
 // so its height can follow the rows; {menu: {address}} for a row's right-click popup.
 
@@ -11,6 +12,8 @@ const LABEL = "dev-role";
 // Known roles first, in this order; any other role after them, alphabetically.
 const ORDER = ["lead", "reviewer", "worker", "scout"];
 const FOLDED = "dev-team.folded";
+// Spaces folded in the block and the dialog: {<space key>: true}, kept across restarts.
+const SPACE_FOLDS = "dev-team.space-folds";
 const ROW = 26;
 const STATUS = { working: "working", blocked: "needs you", done: "done", idle: "idle" };
 
@@ -63,6 +66,16 @@ function bySpace(list) {
   return [...groups.values()].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
 }
 
+function spaceFolds() {
+  const f = shared(SPACE_FOLDS);
+  return f && typeof f === "object" ? f : {};
+}
+
+function toggleSpace(key) {
+  const f = spaceFolds();
+  setShared(SPACE_FOLDS, { ...f, [key]: !f[key] });
+}
+
 function hasPane(address) {
   return panes().some((p) => p.terminal === address);
 }
@@ -110,8 +123,9 @@ export default class DevTeam extends View {
 
   fit() {
     const folded = Boolean(shared(FOLDED));
-    const list = folded ? [] : devTerminals();
-    const rows = 1 + list.length + bySpace(list).length;
+    const f = spaceFolds();
+    const groups = folded ? [] : bySpace(devTerminals());
+    const rows = groups.reduce((sum, sp) => sum + 1 + (f[sp.key] ? 0 : sp.terms.length), 1);
     const px = rows * ROW + 8;
     if (px === this.px) return;
     this.px = px;
@@ -131,12 +145,17 @@ export default class DevTeam extends View {
       .child(div().flex_none().text_size(11).text_color(t.dim).child(STATUS[status] ?? status));
   }
 
+  // A space's line folds and unfolds its agents; folded, it shows a summary instead of the count.
   spaceRows(list, t) {
+    const f = spaceFolds();
     return bySpace(list).flatMap((sp) => [
-      h_flex().id(`space-${sp.key}`).h(ROW).flex_none().pl(26).pr(8).gap(6).items_center().text_size(11).text_color(t.muted)
+      h_flex().id(`space-${sp.key}`).h(ROW).flex_none().pl(10).pr(8).gap(6).items_center().rounded(7)
+        .text_size(11).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => { toggleSpace(sp.key); this.fit(); cx.notify(); })
+        .child(div().w(10).flex_none().child(f[sp.key] ? "▸" : "▾"))
         .child(div().flex_1().min_w(0).truncate().child(sp.name || "(unknown space)"))
-        .child(div().flex_none().text_color(t.dim).child(String(sp.terms.length))),
-      ...sp.terms.map((term) => this.compactRow(term, t, false).pl(18)),
+        .child(div().flex_none().text_color(t.dim).child(f[sp.key] ? summary(sp.terms) : String(sp.terms.length))),
+      ...(f[sp.key] ? [] : sp.terms.map((term) => this.compactRow(term, t, false).pl(18))),
     ]);
   }
 
@@ -199,16 +218,20 @@ export default class DevTeam extends View {
     if (p.compact) return this.renderCompact(t);
     const overlay = p.overlay;
     const list = devTerminals();
+    const folds = spaceFolds();
     return v_flex().id("root").size_full().bg(t.surface).p(12).gap(4).text_size(13).text_color(t.foreground)
       .child(h_flex().justify_between().items_center()
         .child(div().font_semibold().child("Dev team"))
         .when(overlay != null, (el) => el.child(button("close", "Close", t, () => closeOverlay(overlay)))))
       .when(list.length === 0, (el) => el.child(div().px(10).text_color(t.dim).child("No dev-role terminals. Start an agent with herdr-dev <role> <program>.")))
       .children(bySpace(list).flatMap((sp) => [
-        h_flex().id(`dspace-${sp.key}`).px(10).pt(4).gap(6).text_size(12).text_color(t.muted)
+        h_flex().id(`dspace-${sp.key}`).px(10).pt(4).gap(6).rounded(4).text_size(12).text_color(t.muted)
+          .cursor_pointer().hover((s) => s.text_color(t.foreground))
+          .on_click((_e, cx) => { toggleSpace(sp.key); cx.notify(); })
+          .child(div().w(10).flex_none().child(folds[sp.key] ? "▸" : "▾"))
           .child(div().child(sp.name || "(unknown space)"))
-          .child(div().text_color(t.dim).child(String(sp.terms.length))),
-        ...sp.terms.map((term) => this.row(term, t, false)),
+          .child(div().text_color(t.dim).child(folds[sp.key] ? summary(sp.terms) : String(sp.terms.length))),
+        ...(folds[sp.key] ? [] : sp.terms.map((term) => this.row(term, t, false))),
       ]))
       .child(div().pt(6).text_size(12).text_color(t.dim).child("Right-click a row for more · Esc closes"));
   }
