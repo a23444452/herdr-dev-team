@@ -31,7 +31,7 @@ Status dot colours are the theme's `working`, `blocked`, `done`, `idle`, else `u
 
 - `mods/dev-team/main.js`, `mod.json` (`place: "none"`, dialog overlay, a palette entry "Dev team" → `mod.open {name: "dev-team"}`).
 - Herdr functions: `terminals()`, `panes()`, `spaces()`, `run()`, `theme()`, `props()`, `shared()`, `setShared()`, `openOverlay()`, `closeOverlay()`, `checking()`.
-- `bin/herdr-dev`: Python 3.9+, standard library. Validates the role (`[a-z][a-z0-9_-]{0,31}`), refuses a `NAME=value` program, reads `HC_TERMINAL_ID` (`[A-Za-z0-9_.][A-Za-z0-9_./-]{0,63}`, so `machine/t7` works), runs `<hc from PATH> label <id> dev-role=<role>`, then `os.execvp` the program with its arguments unchanged.
+- `bin/herdr-dev`: Python 3.9+, standard library. Validates the role (`[a-z][a-z0-9_-]{0,31}`), refuses a `NAME=value` program, reads `HC_TERMINAL_ID` (`[A-Za-z0-9_.][A-Za-z0-9_./-]{0,63}`, so `machine/t7` works), runs `<hc from PATH> label <id> dev-role=<role>`, then `os.execvpe` the program with its arguments unchanged and its environment plus `HERDR_DEV_ROLE=<role>` (a new dict; the launcher's own environment is not changed).
 
 ## Watch out
 
@@ -47,3 +47,4 @@ Status dot colours are the theme's `working`, `blocked`, `done`, `idle`, else `u
 - Folding the header shrinks the block to one row with a summary; unfolding restores it, also after a restart.
 - Folding a space hides its rows in the block and the dialog, shows a summary on its line and shrinks the block by those rows; it stays folded after a restart.
 - A role other than the four known ones is listed after them.
+- `herdr-dev lead sh -c 'echo $HERDR_DEV_ROLE'` prints `lead`.

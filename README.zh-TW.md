@@ -25,7 +25,14 @@ herdr-dev reviewer codex
 herdr-dev designer some-other-cli --flag
 ```
 
-`herdr-dev` 會讀取 `HC_TERMINAL_ID`（Herdr 在每個終端機裡都會設定），執行 `hc label <這個終端機> dev-role=<角色>`，再用 `exec` 換成你的程式，參數原樣傳遞。標籤屬於終端機，所以每次都用這種方式啟動，agent 重開後就會回到清單上。找不到 `hc` 或 `hc` 執行失敗時，只會印一行警告，程式照常啟動。角色名稱是 1–32 個字元，可用 `a-z`、`0-9`、`-`、`_`，必須以字母開頭；`lead`、`reviewer`、`worker`、`scout` 排在最前面，其他角色依字母順序排在後面。
+`herdr-dev` 會讀取 `HC_TERMINAL_ID`（Herdr 在每個終端機裡都會設定），執行 `hc label <這個終端機> dev-role=<角色>`，再用 `exec` 換成你的程式，參數原樣傳遞，並在程式的環境變數加上 `HERDR_DEV_ROLE=<角色>`。標籤屬於終端機，所以每次都用這種方式啟動，agent 重開後就會回到清單上。找不到 `hc` 或 `hc` 執行失敗時，只會印一行警告，程式照常啟動。角色名稱是 1–32 個字元，可用 `a-z`、`0-9`、`-`、`_`，必須以字母開頭；`lead`、`reviewer`、`worker`、`scout` 排在最前面，其他角色依字母順序排在後面。
+
+agent 自己的規範檔可以用 `HERDR_DEV_ROLE` 判斷，只在以團隊角色啟動時套用團隊規則，例如寫在 `~/.claude/CLAUDE.md` 或 `~/.codex/AGENTS.md`：
+
+```md
+如果環境變數 HERDR_DEV_ROLE 有值，你就是開發團隊的這個角色：
+開工前讀 ~/.config/herdr-dev-team/TEAM.md 並照它做。沒有值就忽略這一節。
+```
 
 已經在執行的終端機：`hc label <終端機> dev-role=<角色>`（位址用 `hc ls` 查）。要從清單拿掉：`hc label <終端機> dev-role=`。
 
@@ -85,7 +92,7 @@ alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)
 ## 會碰到什麼
 
 - mod 只讀取 Herdr 自己的終端機、pane 和 space 清單，只執行 Herdr 指令：`pane.focus`、`terminal.keep {place: "tab"}`、`terminal.park` 和 `layout.resize`。收合狀態存在 shared 值 `dev-team.folded` 和 `dev-team.space-folds`。不連網、不執行程式、不讀檔案。
-- `herdr-dev` 只對自己的終端機執行 `hc label`，接著啟動你的程式。只用 Python 標準函式庫，不連網。
+- `herdr-dev` 只對自己的終端機執行 `hc label`，接著啟動你的程式，並設定 `HERDR_DEV_ROLE`。只用 Python 標準函式庫，不連網。
 
 ## 移除
 

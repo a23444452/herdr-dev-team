@@ -25,7 +25,14 @@ herdr-dev reviewer codex
 herdr-dev designer some-other-cli --flag
 ```
 
-`herdr-dev` reads `HC_TERMINAL_ID` (set by Herdr in every terminal), runs `hc label <that terminal> dev-role=<role>`, then replaces itself with the program (`exec`), arguments passed through unchanged. The label belongs to the terminal, so start the agent this way each time and it is back on the list after a restart. If `hc` is missing or fails it prints one warning and starts the program anyway. Roles are 1–32 characters of `a-z`, `0-9`, `-`, `_`, starting with a letter; `lead`, `reviewer`, `worker` and `scout` sort first, other roles after them alphabetically.
+`herdr-dev` reads `HC_TERMINAL_ID` (set by Herdr in every terminal), runs `hc label <that terminal> dev-role=<role>`, then replaces itself with the program (`exec`), arguments passed through unchanged and `HERDR_DEV_ROLE=<role>` added to its environment. The label belongs to the terminal, so start the agent this way each time and it is back on the list after a restart. If `hc` is missing or fails it prints one warning and starts the program anyway. Roles are 1–32 characters of `a-z`, `0-9`, `-`, `_`, starting with a letter; `lead`, `reviewer`, `worker` and `scout` sort first, other roles after them alphabetically.
+
+An agent's own instructions can use `HERDR_DEV_ROLE` to apply team rules only when it was started as a team member, for example in `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
+
+```md
+If the environment variable HERDR_DEV_ROLE is set, you are that role on the dev team:
+read ~/.config/herdr-dev-team/TEAM.md before starting and follow it. Otherwise ignore this section.
+```
 
 For a terminal that is already running: `hc label <terminal> dev-role=<role>` (addresses from `hc ls`). To take one off the list: `hc label <terminal> dev-role=`.
 
@@ -85,7 +92,7 @@ No keys are added; open the dialog from the command palette or bind `mod.open:de
 ## What it touches
 
 - The mod reads Herdr's own terminal, pane and space lists and runs only Herdr commands: `pane.focus`, `terminal.keep {place: "tab"}`, `terminal.park` and `layout.resize`. It keeps its fold state in the shared values `dev-team.folded` and `dev-team.space-folds`. No network, no programs, no files.
-- `herdr-dev` runs `hc label` on its own terminal and then your program. Standard library only; no network.
+- `herdr-dev` runs `hc label` on its own terminal and then your program, with `HERDR_DEV_ROLE` set. Standard library only; no network.
 
 ## Remove
 
