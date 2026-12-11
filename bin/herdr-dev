@@ -1,8 +1,9 @@
 #!/usr/bin/env -S python3 -I
 
 # herdr-dev <role> <program> [args...]
-# Label the current Herdr terminal dev-role=<role>, then become <program>, so the dev-team mod
-# lists this agent under its role, also after a restart. Standard library only; no network.
+# Label the current Herdr terminal dev-role=<role>, then become <program> with HERDR_DEV_ROLE=<role>
+# in its environment, so the dev-team mod lists this agent under its role, also after a restart,
+# and the agent knows its role. Standard library only; no network.
 
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _error(str(error))
     _label(terminal, role)
     try:
-        os.execvp(program_argv[0], program_argv)  # noqa: S606
+        os.execvpe(program_argv[0], program_argv, {**os.environ, "HERDR_DEV_ROLE": role})  # noqa: S606
     except OSError:
         return _error(f"could not start {program_argv[0]}", code=127)
     return 0

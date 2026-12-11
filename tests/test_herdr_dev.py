@@ -20,19 +20,21 @@ def load_launcher():
 
 
 class FakeHc:
-    """Stands in for hc and execvp: records calls, answers `hc label` with label_code."""
+    """Stands in for hc and execvpe: records calls, answers `hc label` with label_code."""
 
     def __init__(self, label_code=0):
         self.label_code = label_code
         self.runs = []
         self.execs = []
+        self.envs = []
 
     def run(self, argv, **_kwargs):
         self.runs.append(argv)
         return subprocess.CompletedProcess(argv, self.label_code)
 
-    def execvp(self, file, args):
+    def execvpe(self, file, args, env):
         self.execs.append((file, args))
+        self.envs.append(env)
 
 
 class HerdrDevTest(unittest.TestCase):
@@ -45,7 +47,7 @@ class HerdrDevTest(unittest.TestCase):
         for target, value in [
             ("shutil.which", lambda name: HC if name == "hc" else None),
             ("subprocess.run", self.fake.run),
-            ("os.execvp", self.fake.execvp),
+            ("os.execvpe", self.fake.execvpe),
         ]:
             patcher = mock.patch.object(
                 getattr(self.launcher, target.split(".")[0]), target.split(".")[1], value
@@ -63,6 +65,15 @@ class HerdrDevTest(unittest.TestCase):
         self.launcher.main(["lead", "claude", "--resume", "x y"])
         self.assertEqual(self.fake.runs, [[HC, "label", "t3", "dev-role=lead"]])
         self.assertEqual(self.fake.execs, [("claude", ["claude", "--resume", "x y"])])
+
+    def test_program_gets_its_role_in_herdr_dev_role(self):
+        os.environ["HERDR_DEV_ROLE"] = "old"
+        self.launcher.main(["reviewer", "codex"])
+        env = self.fake.envs[0]
+        self.assertEqual(env["HERDR_DEV_ROLE"], "reviewer")
+        self.assertEqual(env["HC_TERMINAL_ID"], "t3")
+        self.assertEqual(env["PATH"], os.environ["PATH"])
+        self.assertEqual(os.environ["HERDR_DEV_ROLE"], "old")
 
     def test_any_simple_role_name_is_accepted(self):
         for role in ["lead", "reviewer", "worker", "scout", "designer", "qa-2", "db_admin"]:
@@ -130,10 +141,10 @@ class HerdrDevTest(unittest.TestCase):
         self.assertEqual(len(self.err.lines()), 1)
 
     def test_program_that_cannot_start_returns_127(self):
-        def fail(_file, _args):
+        def fail(_file, _args, _env):
             raise OSError("not found")
 
-        with mock.patch.object(self.launcher.os, "execvp", fail):
+        with mock.patch.object(self.launcher.os, "execvpe", fail):
             self.assertEqual(self.launcher.main(["lead", "no-such-program"]), 127)
         self.assertEqual(len(self.err.lines()), 1)
 
