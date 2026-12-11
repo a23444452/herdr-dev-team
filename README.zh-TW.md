@@ -6,8 +6,8 @@
 
 ![herdr-dev-team](preview.png)
 
-- **側欄區塊**（`compact`）：依 space 分組，每個 space 一行小標題（名稱與人數），底下每個 agent 一行（狀態點、角色、狀態）。點「Dev team」標題可以收合；收合時會顯示有幾個在等你回應或正在工作。區塊高度會隨列數自動調整。
-- **浮動面板**：在命令面板搜尋「Dev team」打開。同樣依 space 分組，每個 agent 一行，顯示終端機位址、名稱和狀態，並有 Go／Park／Open tab 按鈕。
+- **側欄區塊**（`compact`）：依 space 分組，每個 space 一行小標題（名稱與人數），底下每個 agent 一行（狀態點、角色、狀態）。點「Dev team」標題可以整個收合，點某個 space 那一行則只收合那個 space；收合時會顯示有幾個在等你回應或正在工作。區塊高度會隨列數自動調整。
+- **浮動面板**：在命令面板搜尋「Dev team」打開。同樣依 space 分組，收合的 space 也一樣；每個 agent 一行，顯示終端機位址、名稱和狀態，並有 Go／Park／Open tab 按鈕。
 - 任一列按**右鍵**，可以選 Go（或 Open tab）和 Park。
 - 已經有 pane 的終端機會直接切過去；在背景的會先開成分頁。
 
@@ -84,7 +84,7 @@ alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)
 
 ## 會碰到什麼
 
-- mod 只讀取 Herdr 自己的終端機、pane 和 space 清單，只執行 Herdr 指令：`pane.focus`、`terminal.keep {place: "tab"}`、`terminal.park` 和 `layout.resize`。收合狀態存在 shared 值 `dev-team.folded`。不連網、不執行程式、不讀檔案。
+- mod 只讀取 Herdr 自己的終端機、pane 和 space 清單，只執行 Herdr 指令：`pane.focus`、`terminal.keep {place: "tab"}`、`terminal.park` 和 `layout.resize`。收合狀態存在 shared 值 `dev-team.folded` 和 `dev-team.space-folds`。不連網、不執行程式、不讀檔案。
 - `herdr-dev` 只對自己的終端機執行 `hc label`，接著啟動你的程式。只用 Python 標準函式庫，不連網。
 
 ## 移除

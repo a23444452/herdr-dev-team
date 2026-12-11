@@ -6,8 +6,8 @@ A dev-team panel for [Herdr](https://herdr.dev): every coding agent you started 
 
 ![herdr-dev-team](preview.png)
 
-- **Sidebar block** (`compact`): agents grouped by space — a line per space (name and count), then one row per agent (status dot, role, status). Click the "Dev team" header to fold it; folded, it shows how many need you or are working. The block grows and shrinks with its rows.
-- **Dialog**: "Dev team" in the command palette. The same grouping by space; one row per agent with its terminal address, name and status, and Go / Park / Open tab buttons.
+- **Sidebar block** (`compact`): agents grouped by space — a line per space (name and count), then one row per agent (status dot, role, status). Click the "Dev team" header to fold it, or a space's line to fold just that space; folded, either shows how many need you or are working. The block grows and shrinks with its rows.
+- **Dialog**: "Dev team" in the command palette. The same grouping by space, and the same folded spaces; one row per agent with its terminal address, name and status, and Go / Park / Open tab buttons.
 - **Right-click** any row for Go (or Open tab) and Park.
 - A terminal with a pane is focused; one in the background gets a tab first.
 
@@ -84,7 +84,7 @@ No keys are added; open the dialog from the command palette or bind `mod.open:de
 
 ## What it touches
 
-- The mod reads Herdr's own terminal, pane and space lists and runs only Herdr commands: `pane.focus`, `terminal.keep {place: "tab"}`, `terminal.park` and `layout.resize`. It keeps its fold state in the shared value `dev-team.folded`. No network, no programs, no files.
+- The mod reads Herdr's own terminal, pane and space lists and runs only Herdr commands: `pane.focus`, `terminal.keep {place: "tab"}`, `terminal.park` and `layout.resize`. It keeps its fold state in the shared values `dev-team.folded` and `dev-team.space-folds`. No network, no programs, no files.
 - `herdr-dev` runs `hc label` on its own terminal and then your program. Standard library only; no network.
 
 ## Remove
