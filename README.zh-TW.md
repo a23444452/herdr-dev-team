@@ -21,7 +21,7 @@
 
 ```sh
 herdr-dev lead claude
-herdr-dev reviewer codex
+herdr-dev reviewer codex --no-daemon
 herdr-dev designer some-other-cli --flag
 ```
 
@@ -34,6 +34,8 @@ agent 自己的規範檔可以用 `HERDR_DEV_ROLE` 判斷，只在以團隊角�
 開工前讀 ~/.config/herdr-dev-team/TEAM.md 並照它做。沒有值就忽略這一節。
 ```
 
+Codex 要加 `--no-daemon` 啟動。它預設透過共用的背景 server 執行指令，那裡的環境沒有 `HERDR_DEV_ROLE`，也沒有 `HC_TERMINAL_ID`，agent 就不知道自己的角色和所在的終端機。
+
 已經在執行的終端機：`hc label <終端機> dev-role=<角色>`（位址用 `hc ls` 查）。要從清單拿掉：`hc label <終端機> dev-role=`。
 
 ### 快速啟動
@@ -43,7 +45,7 @@ agent 自己的規範檔可以用 `HERDR_DEV_ROLE` 判斷，只在以團隊角�
 ```sh
 # herdr-dev-team: start agents with a dev-role label
 alias claude-lead='herdr-dev lead claude'
-alias codex-reviewer='herdr-dev reviewer codex'
+alias codex-reviewer='herdr-dev reviewer codex --no-daemon'
 alias kimi-worker='herdr-dev worker ~/.kimi-code/bin/kimi'
 alias grok-scout='herdr-dev scout grok'
 alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)

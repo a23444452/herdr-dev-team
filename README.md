@@ -21,7 +21,7 @@ The panel lists live terminals labelled `dev-role=<role>`. Start agents with `bi
 
 ```sh
 herdr-dev lead claude
-herdr-dev reviewer codex
+herdr-dev reviewer codex --no-daemon
 herdr-dev designer some-other-cli --flag
 ```
 
@@ -34,6 +34,8 @@ If the environment variable HERDR_DEV_ROLE is set, you are that role on the dev 
 read ~/.config/herdr-dev-team/TEAM.md before starting and follow it. Otherwise ignore this section.
 ```
 
+Start Codex with `--no-daemon`. By default it runs commands through a shared background server, whose environment has neither `HERDR_DEV_ROLE` nor `HC_TERMINAL_ID`, so the agent can't tell its role or its terminal.
+
 For a terminal that is already running: `hc label <terminal> dev-role=<role>` (addresses from `hc ls`). To take one off the list: `hc label <terminal> dev-role=`.
 
 ### Shortcuts
@@ -43,7 +45,7 @@ Give each agent you use a shell alias, so starting it with its role is one word.
 ```sh
 # herdr-dev-team: start agents with a dev-role label
 alias claude-lead='herdr-dev lead claude'
-alias codex-reviewer='herdr-dev reviewer codex'
+alias codex-reviewer='herdr-dev reviewer codex --no-daemon'
 alias kimi-worker='herdr-dev worker ~/.kimi-code/bin/kimi'
 alias grok-scout='herdr-dev scout grok'
 alias agy-analyst='herdr-dev analyst agy'   # Antigravity CLI (Gemini)
